@@ -80,18 +80,18 @@ function SizeEditor({ game }: { game: Game }) {
   };
 
   const input =
-    "w-full min-w-0 rounded-md bg-white/10 px-2 py-1 text-xs tabular-nums text-white outline-none focus:ring-2 focus:ring-amber-400";
+    "w-full min-w-0 rounded-md bg-background ring-1 ring-input px-2 py-1 text-xs tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring";
 
   return (
-    <div className="space-y-2 border-t border-white/10 px-3 py-3 text-xs">
+    <div className="space-y-2 border-t border-border px-3 py-3 text-xs">
       {game.id > 0 && (
         <label className="block">
-          <span className="mb-1 block text-white/65">Version</span>
+          <span className="mb-1 block text-muted-foreground">Version</span>
           <select
             value={override?.versionId ?? ""}
             onChange={(e) => pickVersion(e.target.value)}
             disabled={!versions}
-            className={`${input} [&>option]:bg-neutral-900`}
+            className={`${input} [&>option]:bg-popover`}
           >
             <option value="">{versions ? "Automatic" : "Loading versions…"}</option>
             {versions?.map((v) => (
@@ -112,7 +112,7 @@ function SizeEditor({ game }: { game: Game }) {
           setDraft(sorted.map(String));
         }}
       >
-        <span className="mb-1 block text-white/65">Box size (cm)</span>
+        <span className="mb-1 block text-muted-foreground">Box size (cm)</span>
         <div className="flex items-center gap-1.5">
           {draft.map((v, i) => (
             <input
@@ -130,7 +130,7 @@ function SizeEditor({ game }: { game: Game }) {
           <button
             type="submit"
             disabled={!changed}
-            className="shrink-0 rounded-md bg-amber-400 px-2 py-1 font-semibold text-black disabled:opacity-30"
+            className="shrink-0 rounded-md bg-primary px-2 py-1 font-semibold text-primary-foreground disabled:opacity-30"
           >
             Set
           </button>
@@ -143,7 +143,7 @@ function SizeEditor({ game }: { game: Game }) {
             overrideGame(game.collId, null);
             setDraft(game.dims.map(String));
           }}
-          className="text-amber-300/80 hover:underline"
+          className="text-primary hover:underline"
         >
           Undo my changes to this game
         </button>
@@ -153,9 +153,9 @@ function SizeEditor({ game }: { game: Game }) {
 }
 
 function RotateButtons({ collId }: { collId: number }) {
-  const btn = "flex-1 rounded-md bg-white/10 px-2 py-1.5 text-xs text-white hover:bg-white/20";
+  const btn = "flex-1 rounded-md bg-muted ring-1 ring-input px-2 py-1.5 text-xs text-foreground hover:bg-accent";
   return (
-    <div className="border-t border-white/10 px-3 py-2">
+    <div className="border-t border-border px-3 py-2">
       <div className="flex gap-1.5">
         <button type="button" className={btn} onClick={() => physicsApi.current?.turn(collId)} title="Shortcut: R">
           ⟳ Turn
@@ -164,7 +164,7 @@ function RotateButtons({ collId }: { collId: number }) {
           ⤾ Stand up / lay down
         </button>
       </div>
-      <div className="mt-1.5 text-[11px] text-white/65">
+      <div className="mt-1.5 text-xs text-muted-foreground">
         Drag the box to move it. R and T rotate it while you hold it.
       </div>
     </div>
@@ -190,13 +190,13 @@ function GroupChoice({ game }: { game: Game }) {
     .filter((r) => r.values.length > 1);
   if (!rows.length) return null;
   const input =
-    "w-full min-w-0 rounded-md bg-white/10 px-2 py-1 text-xs text-white outline-none focus:ring-2 focus:ring-amber-400 [&>option]:bg-neutral-900";
+    "w-full min-w-0 rounded-md bg-background ring-1 ring-input px-2 py-1 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring [&>option]:bg-popover";
 
   return (
-    <div className="space-y-2 border-t border-white/10 px-3 py-3 text-xs">
+    <div className="space-y-2 border-t border-border px-3 py-3 text-xs">
       {rows.map(({ k, values }) => (
         <label key={k} className="block">
-          <span className="mb-1 block text-white/65">{GROUP_LABEL[k]}</span>
+          <span className="mb-1 block text-muted-foreground">{GROUP_LABEL[k]}</span>
           <select
             value={override?.groups?.[k] ?? ""}
             onChange={(e) =>
@@ -239,7 +239,7 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
       {announcement}
       <section
         aria-label={`${game.name}: details`}
-        className="pointer-events-auto absolute right-4 top-14 z-10 md:top-4 max-h-[calc(100%-9.5rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-neutral-900/90 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur"
+        className="pointer-events-auto absolute right-4 top-14 z-10 md:top-4 max-h-[calc(100%-9.5rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-card/95 text-foreground shadow-2xl ring-1 ring-border backdrop-blur"
       >
         <div className="flex gap-3 p-3">
           {game.thumbnail && (
@@ -252,13 +252,13 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
               <button
                 type="button"
                 onClick={() => set({ selectedId: null })}
-                className="text-white/65 hover:text-white"
+                className="text-muted-foreground hover:text-foreground"
                 aria-label="Close"
               >
                 ✕
               </button>
             </div>
-            <div className="mt-0.5 text-xs text-white/65">
+            <div className="mt-0.5 text-xs text-muted-foreground">
               {[
                 game.year,
                 game.isExpansion && "Expansion",
@@ -269,9 +269,9 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
                 .filter(Boolean)
                 .join(" · ")}
             </div>
-            <div className="mt-2 text-xs text-white/80">
+            <div className="mt-2 text-xs text-foreground">
               {fmt(game.dims)} cm
-              <div className="text-white/65">
+              <div className="text-muted-foreground">
                 from {SOURCE_LABEL[game.dimsSource]}
                 {game.versionName &&
                   game.dimsSource !== "default" &&
@@ -280,7 +280,7 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
               </div>
             </div>
             <div className="mt-2 flex items-center justify-between text-xs">
-              <span className="text-white/65">
+              <span className="text-muted-foreground">
                 {p && AREA_LABEL[p.area]}
                 {p?.hidden && " · back row"}
               </span>
@@ -289,7 +289,7 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
                   href={`https://boardgamegeek.com/boardgame/${game.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-amber-300 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   BGG ↗
                 </a>
@@ -300,11 +300,11 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
         {bodies && <RotateButtons collId={game.collId} />}
         <GroupChoice game={game} />
         <SizeEditor key={game.collId} game={game} />
-        <div className="border-t border-white/10 px-3 py-2">
+        <div className="border-t border-border px-3 py-2">
           <button
             type="button"
             onClick={() => removeGame(game.collId)}
-            className="text-xs text-red-300 hover:underline"
+            className="text-xs text-destructive hover:underline"
           >
             Remove from shelves
           </button>

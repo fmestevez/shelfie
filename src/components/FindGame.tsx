@@ -105,7 +105,7 @@ export function FindGame({
           } else return;
           e.preventDefault();
         }}
-        className="w-full rounded-lg bg-neutral-900/85 px-3 py-2 text-sm text-white shadow-lg ring-1 ring-white/10 backdrop-blur outline-none placeholder:text-white/55 focus:ring-2 focus:ring-amber-400"
+        className="w-full rounded-lg bg-card/95 px-3 py-2 text-sm text-foreground shadow-lg ring-1 ring-border backdrop-blur outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
       />
       <div className="sr-only" aria-live="polite">
         {showList ? `${results.length} ${results.length === 1 ? "game" : "games"} found` : ""}
@@ -114,10 +114,10 @@ export function FindGame({
         <ul
           id="find-game-results"
           role="listbox"
-          className="mt-1 max-h-80 overflow-y-auto rounded-lg bg-neutral-900/95 py-1 text-sm shadow-2xl ring-1 ring-white/10 backdrop-blur"
+          className="mt-1 max-h-80 overflow-y-auto rounded-lg bg-card/95 py-1 text-sm shadow-2xl ring-1 ring-border backdrop-blur"
         >
           {results.length === 0 && (
-            <li role="option" aria-disabled="true" aria-selected="false" className="px-3 py-2 text-xs text-white/65">
+            <li role="option" aria-disabled="true" aria-selected="false" className="px-3 py-2 text-xs text-muted-foreground">
               No game by that name here.
             </li>
           )}
@@ -130,10 +130,10 @@ export function FindGame({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(g.sg)}
               onMouseEnter={() => setActive(i)}
-              className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-white/10" : ""}`}
+              className={`cursor-pointer px-3 py-1.5 ${i === active ? "bg-muted" : ""}`}
             >
-              <div className="truncate text-white">{g.sg.game.name}</div>
-              <div className="truncate text-[11px] text-white/65">
+              <div className="truncate text-foreground">{g.sg.game.name}</div>
+              <div className="truncate text-xs text-muted-foreground">
                 {[g.sg.game.year, g.sg.group, g.area && AREA_LABEL[g.area]].filter(Boolean).join(" · ")}
               </div>
             </li>

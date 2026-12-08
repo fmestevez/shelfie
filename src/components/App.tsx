@@ -141,13 +141,13 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative flex h-dvh w-full overflow-hidden bg-neutral-950">
+    <div className="relative flex min-h-0 w-full flex-1 overflow-hidden bg-background">
       <aside
         id="settings-panel"
         aria-label="Settings"
         // Off-screen on phones when closed: keep it out of the tab order too.
         inert={!open && !wide}
-        className={`absolute inset-y-0 left-0 z-10 w-80 max-w-[85vw] overflow-y-auto bg-neutral-900/92 backdrop-blur transition-transform md:relative md:translate-x-0 ${
+        className={`absolute inset-y-0 left-0 z-10 w-80 max-w-[85vw] overflow-y-auto bg-card/95 backdrop-blur transition-transform md:relative md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -166,7 +166,7 @@ export default function App() {
           aria-expanded={open}
           aria-controls="settings-panel"
           onClick={() => setOpen((o) => !o)}
-          className="absolute left-3 top-3 z-20 rounded-lg bg-neutral-900/80 px-3 py-1.5 text-xs text-white shadow md:hidden"
+          className="absolute left-3 top-3 z-20 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground shadow md:hidden"
         >
           {open ? "Hide settings" : "Settings"}
         </button>

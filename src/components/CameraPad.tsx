@@ -40,7 +40,7 @@ function PadButton({ label, onPress, children }: { label: string; onPress: () =>
           onPress();
         }
       }}
-      className="grid h-10 w-10 touch-none select-none place-items-center rounded-lg bg-neutral-900/75 text-base text-white shadow ring-1 ring-white/10 backdrop-blur hover:bg-neutral-800 active:bg-amber-400 active:text-black"
+      className="grid h-10 w-10 touch-none select-none place-items-center rounded-lg bg-card/95 text-base text-foreground shadow ring-1 ring-border backdrop-blur hover:bg-accent active:bg-primary active:text-primary-foreground"
     >
       {children}
     </button>

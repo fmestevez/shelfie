@@ -1,3 +1,4 @@
+import { AccountMenu, AppMenu } from "@theboardgamesfamily/ui";
 import ClientApp from "@/components/ClientApp";
 import { WelcomeGate } from "@/components/WelcomeGate";
 import { Credit } from "@/components/Credit";
@@ -38,38 +39,42 @@ const jsonLd = {
 export default function Page() {
   return (
     <>
+      <header className="flex h-14 shrink-0 items-center justify-between border-b bg-background px-3">
+        <AppMenu app="shelfie" face="/family.png" />
+        <AccountMenu quiet />
+      </header>
       <ClientApp />
       <WelcomeGate>
         <section
           aria-labelledby="intro-title"
-          className="pointer-events-none fixed inset-0 z-[5] flex items-start justify-center p-4 pt-16 md:left-80 md:items-center md:pt-4"
+          className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-[5] flex items-start justify-center p-4 pt-16 md:left-80 md:items-center md:pt-4"
         >
-          <div className="pointer-events-auto max-w-md rounded-2xl bg-neutral-950/80 p-6 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur">
+          <div className="pointer-events-auto max-w-md rounded-2xl bg-card/95 p-6 text-foreground shadow-2xl ring-1 ring-border backdrop-blur">
             <h1 id="intro-title" className="text-2xl font-bold tracking-tight">
               See your board game collection on real shelves
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-white/75">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Shelfie loads your <strong>BoardGameGeek</strong> collection, works out every box size, and packs the
               games onto IKEA <strong>Kallax</strong> and <strong>Billy</strong> shelves, or shelves with your own
               measurements, in 3D. Plan your shelves before you buy them, or find space for your next game.
             </p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-white/70">
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               <li>Sort by type, theme, mechanism, player count, playing time, your plays or colour</li>
               <li>Stand boxes up, stack them, or mix both; use rows behind rows</li>
               <li>Grab boxes with real physics, or place every game yourself</li>
               <li>Fix box sizes, add or remove games, share a link or export an image</li>
             </ul>
-            <p className="mt-4 text-sm text-amber-300">
+            <p className="mt-4 text-sm text-primary">
               Enter your BoardGameGeek username in the panel to start, or try the demo collection.
             </p>
-            <p className="mt-3 text-xs text-white/65">
+            <p className="mt-3 text-xs text-muted-foreground">
               Free and{" "}
-              <a href={REPO_URL} className="underline hover:text-white" rel="noopener">
+              <a href={REPO_URL} className="underline hover:text-foreground" rel="noopener">
                 open source
               </a>
               . Not affiliated with BoardGameGeek or IKEA.
             </p>
-            <Credit className="mt-1 text-xs text-white/65" />
+            <Credit className="mt-1 text-xs text-muted-foreground" />
           </div>
         </section>
       </WelcomeGate>

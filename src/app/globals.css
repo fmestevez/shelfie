@@ -1,18 +1,13 @@
 @import "tailwindcss";
-
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-}
+@import "@theboardgamesfamily/ui/tailwind.css";
 
 html,
 body {
-  background: #0a0a0a;
-  color: #ededed;
   overscroll-behavior: none;
 }
 
 /* One visible focus style for keyboard users across buttons, links and summaries. */
 :focus-visible {
-  outline: 2px solid #fbbf24;
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

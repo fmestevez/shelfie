@@ -5,11 +5,11 @@ export function Credit({ className = "" }: { className?: string }) {
   return (
     <p className={className}>
       Created with{" "}
-      <span className="text-red-400" aria-label="love">
+      <span className="text-brand-coral" aria-label="love">
         ♥
       </span>{" "}
       by{" "}
-      <a href={CREATOR_URL} target="_blank" rel="noopener" className="underline hover:text-white">
+      <a href={CREATOR_URL} target="_blank" rel="noopener" className="underline hover:text-foreground">
         @{CREATOR_HANDLE}
       </a>{" "}
       on Instagram

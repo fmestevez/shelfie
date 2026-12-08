@@ -67,12 +67,12 @@ function CollectionSection({ games }: { games: Game[] }) {
           placeholder="BoardGameGeek username"
           aria-label="BoardGameGeek username"
           autoComplete="username"
-          className="min-w-0 flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/55 outline-none focus:ring-2 focus:ring-amber-400"
+          className="min-w-0 flex-1 rounded-lg bg-background ring-1 ring-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring"
         />
         <button
           type="submit"
           disabled={busy || !name.trim()}
-          className="rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-black disabled:opacity-40"
+          className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
         >
           {s.username && s.username === name.trim() ? "Reload" : "Load"}
         </button>
@@ -81,7 +81,7 @@ function CollectionSection({ games }: { games: Game[] }) {
         <button
           type="button"
           onClick={loadDemo}
-          className="text-xs text-amber-300/80 underline-offset-2 hover:underline"
+          className="text-xs text-primary underline-offset-2 hover:underline"
         >
           or try a demo collection
         </button>
@@ -89,12 +89,12 @@ function CollectionSection({ games }: { games: Game[] }) {
 
       {s.progress && (
         <div>
-          <div className="mb-1 text-xs text-white/75" aria-live="polite">
+          <div className="mb-1 text-xs text-muted-foreground" aria-live="polite">
             {s.progress.message}
             {s.progress.total > 0 && ` · ${s.progress.done}/${s.progress.total}`}
           </div>
           <div
-            className="h-1.5 overflow-hidden rounded bg-white/10"
+            className="h-1.5 overflow-hidden rounded bg-muted"
             role="progressbar"
             aria-label={s.progress.message}
             aria-valuemin={0}
@@ -102,25 +102,25 @@ function CollectionSection({ games }: { games: Game[] }) {
             aria-valuenow={s.progress.total ? s.progress.done : undefined}
           >
             <div
-              className={`h-full bg-amber-400 transition-all ${s.progress.total ? "" : "w-1/3 animate-pulse"}`}
+              className={`h-full bg-primary transition-all ${s.progress.total ? "" : "w-1/3 animate-pulse"}`}
               style={s.progress.total ? { width: `${(100 * s.progress.done) / s.progress.total}%` } : undefined}
             />
           </div>
         </div>
       )}
       {s.error && (
-        <div role="alert" className="rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-200">
+        <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {s.error}
         </div>
       )}
 
       {games.length > 0 && (
-        <div className="rounded-lg bg-white/5 px-3 py-2 text-xs text-white/70">
-          <div className="text-white">
+        <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+          <div className="text-foreground">
             <b>{games.length}</b> items {s.username !== "demo" ? `owned by ${s.username}` : "(demo)"}
-            {expansions > 0 && <span className="text-white/65"> · {expansions} expansions</span>}
+            {expansions > 0 && <span className="text-muted-foreground"> · {expansions} expansions</span>}
           </div>
-          <div className="mt-1 leading-relaxed text-white/65">
+          <div className="mt-1 leading-relaxed text-muted-foreground">
             Box sizes: {sources["selected-version"] ?? 0} from your version, {sources["latest-version"] ?? 0} from the
             latest version with a size, {sources.default ?? 0} default 30×21×7 cm
             {(sources["chosen-version"] ?? 0) + (sources.custom ?? 0) > 0 &&
@@ -177,12 +177,12 @@ function AddGame() {
         placeholder="Search BoardGameGeek…"
         type="search"
         aria-label="Search BoardGameGeek for a game to add"
-        className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/55 outline-none focus:ring-2 focus:ring-amber-400"
+        className="w-full rounded-lg bg-background ring-1 ring-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring"
       />
-      {error && <div className="mt-1 text-[11px] text-red-300">{error}</div>}
+      {error && <div className="mt-1 text-xs text-destructive">{error}</div>}
       {results && q.trim().length >= 2 && (
-        <ul className="mt-1 max-h-52 overflow-y-auto rounded-lg bg-white/5 text-xs">
-          {results.length === 0 && <li className="px-3 py-2 text-white/65">No matches</li>}
+        <ul className="mt-1 max-h-52 overflow-y-auto rounded-lg bg-muted text-xs">
+          {results.length === 0 && <li className="px-3 py-2 text-muted-foreground">No matches</li>}
           {results.map((r) => (
             <li key={r.id}>
               <button
@@ -200,13 +200,13 @@ function AddGame() {
                     setBusy(null);
                   }
                 }}
-                className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-white/80 hover:bg-white/10 disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-foreground hover:bg-accent disabled:opacity-50"
               >
                 <span className="truncate">
                   {r.name}
-                  {r.type === "boardgameexpansion" && <span className="text-white/65"> · expansion</span>}
+                  {r.type === "boardgameexpansion" && <span className="text-muted-foreground"> · expansion</span>}
                 </span>
-                <span className="shrink-0 text-white/65">{busy === r.id ? "adding…" : (r.year ?? "")}</span>
+                <span className="shrink-0 text-muted-foreground">{busy === r.id ? "adding…" : (r.year ?? "")}</span>
               </button>
             </li>
           ))}
@@ -235,8 +235,8 @@ function EditsSummary() {
     [...s.games, ...edits.added].find((g) => g.collId === collId)?.name ?? `#${collId}`;
 
   return (
-    <details className="text-xs text-white/70">
-      <summary className="cursor-pointer text-white/65 hover:text-white">
+    <details className="text-xs text-muted-foreground">
+      <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
         Your changes:{" "}
         {[
           edits.added.length && `${edits.added.length} added`,
@@ -252,14 +252,14 @@ function EditsSummary() {
           <li key={g.collId} className="flex justify-between gap-2">
             <button
               type="button"
-              className="truncate text-left hover:text-white"
+              className="truncate text-left hover:text-foreground"
               onClick={() => s.set({ selectedId: g.collId })}
             >
               + {g.name}
             </button>
             <button
               type="button"
-              className="shrink-0 text-red-300 hover:underline"
+              className="shrink-0 text-destructive hover:underline"
               onClick={() => s.removeGame(g.collId)}
             >
               remove
@@ -268,8 +268,8 @@ function EditsSummary() {
         ))}
         {edits.removed.map((id) => (
           <li key={id} className="flex justify-between gap-2">
-            <span className="truncate text-white/65 line-through">{nameOf(id)}</span>
-            <button type="button" className="shrink-0 text-amber-300 hover:underline" onClick={() => s.restoreGame(id)}>
+            <span className="truncate text-muted-foreground line-through">{nameOf(id)}</span>
+            <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => s.restoreGame(id)}>
               restore
             </button>
           </li>
@@ -278,14 +278,14 @@ function EditsSummary() {
           <li key={`size-${id}`} className="flex justify-between gap-2">
             <button
               type="button"
-              className="truncate text-left hover:text-white"
+              className="truncate text-left hover:text-foreground"
               onClick={() => s.set({ selectedId: Number(id) })}
             >
               ↔ {nameOf(Number(id))}
             </button>
             <button
               type="button"
-              className="shrink-0 text-amber-300 hover:underline"
+              className="shrink-0 text-primary hover:underline"
               onClick={() => s.overrideGame(Number(id), NO_SIZE)}
             >
               reset size
@@ -296,14 +296,14 @@ function EditsSummary() {
           <li key={`group-${id}`} className="flex justify-between gap-2">
             <button
               type="button"
-              className="truncate text-left hover:text-white"
+              className="truncate text-left hover:text-foreground"
               onClick={() => s.set({ selectedId: Number(id) })}
             >
               ⇢ {nameOf(Number(id))}: {Object.values(o.groups ?? {}).join(", ")}
             </button>
             <button
               type="button"
-              className="shrink-0 text-amber-300 hover:underline"
+              className="shrink-0 text-primary hover:underline"
               onClick={() => s.overrideGame(Number(id), { groups: undefined })}
             >
               reset group
@@ -360,11 +360,11 @@ function CustomShelfEditor({ initial, onDone }: { initial: CustomShelf | null; o
   const shelf = { ...values, back };
   const cell = inRange ? customCell(shelf) : null;
   const input =
-    "w-full min-w-0 rounded-md bg-white/10 px-2 py-1 text-xs tabular-nums text-white outline-none focus:ring-2 focus:ring-amber-400";
+    "w-full min-w-0 rounded-md bg-background ring-1 ring-input px-2 py-1 text-xs tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring";
 
   return (
     <form
-      className="space-y-2 rounded-lg bg-white/5 p-3 text-xs"
+      className="space-y-2 rounded-lg bg-muted p-3 text-xs"
       onSubmit={(e) => {
         e.preventDefault();
         if (!cell) return;
@@ -373,13 +373,13 @@ function CustomShelfEditor({ initial, onDone }: { initial: CustomShelf | null; o
       }}
     >
       <label className="block">
-        <span className="mb-1 block text-white/65">Name</span>
+        <span className="mb-1 block text-muted-foreground">Name</span>
         <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} className={input} />
       </label>
       <div className="grid grid-cols-3 gap-2">
         {CUSTOM_FIELDS.map((f) => (
           <label key={f.key} className="block">
-            <span className="mb-1 block text-white/65">
+            <span className="mb-1 block text-muted-foreground">
               {f.label}
               {!f.int && " (cm)"}
             </span>
@@ -396,19 +396,19 @@ function CustomShelfEditor({ initial, onDone }: { initial: CustomShelf | null; o
         ))}
       </div>
       <Toggle label="Back panel" checked={back} onChange={setBack} />
-      <div className={cell ? "text-white/65" : "text-red-300"}>
+      <div className={cell ? "text-muted-foreground" : "text-destructive"}>
         {cell
           ? `${values.cols * values.rows} compartments of ${round1(cell.w)} × ${round1(cell.h)} cm, ${round1(cell.d)} cm deep`
           : "These measurements leave no room for compartments."}
       </div>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onDone} className="rounded-md px-2 py-1 text-white/60 hover:text-white">
+        <button type="button" onClick={onDone} className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground">
           Cancel
         </button>
         <button
           type="submit"
           disabled={!cell}
-          className="rounded-md bg-amber-400 px-3 py-1 font-semibold text-black disabled:opacity-30"
+          className="rounded-md bg-primary px-3 py-1 font-semibold text-primary-foreground disabled:opacity-30"
         >
           {initial ? "Save" : "Add shelf"}
         </button>
@@ -433,8 +433,8 @@ function ShelfRow({
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">
-        <div className="truncate text-sm text-white">{name}</div>
-        <div className="text-[11px] text-white/65">{description}</div>
+        <div className="truncate text-sm text-foreground">{name}</div>
+        <div className="text-xs text-muted-foreground">{description}</div>
         {children}
       </div>
       <Stepper label={name} value={count} onChange={(n) => s.setShelfCount(id, n)} />
@@ -460,14 +460,14 @@ function ShelvesSection() {
             <CustomShelfEditor key={c.id} initial={c} onDone={() => setEditing(null)} />
           ) : (
             <ShelfRow key={c.id} id={c.id} name={m.name} description={m.description}>
-              <div className="mt-0.5 flex gap-3 text-[11px]">
-                <button type="button" onClick={() => setEditing(c.id)} className="text-amber-300/80 hover:underline">
+              <div className="mt-0.5 flex gap-3 text-xs">
+                <button type="button" onClick={() => setEditing(c.id)} className="text-primary hover:underline">
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => s.deleteCustomShelf(c.id)}
-                  className="text-red-300/80 hover:underline"
+                  className="text-destructive hover:underline"
                 >
                   Delete
                 </button>
@@ -482,7 +482,7 @@ function ShelvesSection() {
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="w-full rounded-lg border border-dashed border-white/20 py-2 text-xs text-white/70 hover:border-amber-400 hover:text-white"
+          className="w-full rounded-lg border border-dashed border-input py-2 text-xs text-muted-foreground hover:border-primary hover:text-foreground"
         >
           + Custom shelf
         </button>
@@ -552,12 +552,12 @@ function GroupChooser({ games, groupKey }: { games: Game[]; groupKey: GroupKey }
   const allOn = shown.every((v) => !hidden.has(v));
   const allOff = shown.every((v) => hidden.has(v));
   const which = q ? "shown" : "";
-  const link = "rounded px-1 text-amber-300 hover:underline disabled:text-white/40 disabled:no-underline";
-  const btn = "h-6 w-6 shrink-0 rounded text-white/75 hover:bg-white/15 hover:text-white disabled:opacity-25";
+  const link = "rounded px-1 text-primary hover:underline disabled:text-muted-foreground/70 disabled:no-underline";
+  const btn = "h-6 w-6 shrink-0 rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-25";
 
   return (
     <MoreOptions label={`Choose ${nouns}${pref ? ` · customised${offCount ? `, ${offCount} off` : ""}` : ""}`}>
-      <p className="text-[11px] leading-snug text-white/65">
+      <p className="text-xs leading-snug text-muted-foreground">
         Untick the {nouns} you don&apos;t want to group by, and drag (or use ↑ ↓) to rank them. Each game goes under its
         highest-ranked {noun}, and groups appear on the shelves in this order.
       </p>
@@ -568,13 +568,13 @@ function GroupChooser({ games, groupKey }: { games: Game[]; groupKey: GroupKey }
           onChange={(e) => setFilter(e.target.value)}
           placeholder={`Filter ${nouns}…`}
           aria-label={`Filter ${nouns}`}
-          className="min-w-0 flex-1 rounded-md bg-white/10 px-2 py-1 text-xs text-white placeholder:text-white/55 outline-none focus:ring-2 focus:ring-amber-400"
+          className="min-w-0 flex-1 rounded-md bg-background ring-1 ring-input px-2 py-1 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring"
         />
         {pref && (
           <button
             type="button"
             onClick={() => setPref(groupKey, null)}
-            className="shrink-0 rounded-md px-2 text-xs text-amber-300 hover:underline"
+            className="shrink-0 rounded-md px-2 text-xs text-primary hover:underline"
           >
             Reset
           </button>
@@ -611,24 +611,24 @@ function GroupChooser({ games, groupKey }: { games: Game[]; groupKey: GroupKey }
                 setDragging(null);
               }}
               onDragEnd={() => setDragging(null)}
-              className={`flex items-center gap-1.5 rounded-md px-1 py-0.5 ${dragging === v ? "bg-white/15" : "hover:bg-white/5"}`}
+              className={`flex items-center gap-1.5 rounded-md px-1 py-0.5 ${dragging === v ? "bg-accent" : "hover:bg-accent"}`}
             >
-              <span aria-hidden className="cursor-grab select-none text-white/45">
+              <span aria-hidden className="cursor-grab select-none text-muted-foreground/70">
                 ⋮⋮
               </span>
-              <span className="w-5 shrink-0 text-right tabular-nums text-white/55">{i + 1}</span>
+              <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
               <label
-                className={`flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 ${on ? "text-white" : "text-white/55 line-through"}`}
+                className={`flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 ${on ? "text-foreground" : "text-muted-foreground line-through"}`}
               >
                 <input
                   type="checkbox"
                   checked={on}
                   onChange={(e) => toggle(v, e.target.checked)}
-                  className="accent-amber-400"
+                  className="accent-primary"
                 />
                 <span className="truncate">{v}</span>
               </label>
-              <span className="shrink-0 tabular-nums text-white/55" aria-label={`${countOf.get(v)} games`}>
+              <span className="shrink-0 tabular-nums text-muted-foreground" aria-label={`${countOf.get(v)} games`}>
                 {countOf.get(v)}
               </span>
               <button
@@ -652,7 +652,7 @@ function GroupChooser({ games, groupKey }: { games: Game[]; groupKey: GroupKey }
             </li>
           );
         })}
-        {shown.length === 0 && <li className="px-1 py-1 text-white/55">No {nouns} match.</li>}
+        {shown.length === 0 && <li className="px-1 py-1 text-muted-foreground">No {nouns} match.</li>}
       </ol>
     </MoreOptions>
   );
@@ -708,7 +708,7 @@ function SortingSection({ games }: { games: Game[] }) {
         <GroupChooser key={k} games={games} groupKey={k} />
       ))}
       {s.mode === "manual" && (
-        <div className="text-[11px] leading-snug text-white/65">
+        <div className="text-xs leading-snug text-muted-foreground">
           In manual mode the order sets how the piles on the floor are laid out, before you move anything.
         </div>
       )}
@@ -744,7 +744,7 @@ function PlacementSection() {
         />
       </Field>
       {s.mode !== "auto" && (
-        <div className="rounded-lg bg-white/5 px-3 py-2 text-[11px] leading-snug text-white/65">
+        <div className="rounded-lg bg-muted px-3 py-2 text-xs leading-snug text-muted-foreground">
           Drag a box to move it; it slides into a compartment when there&apos;s room. <Kbd>R</Kbd> turns it,{" "}
           <Kbd>T</Kbd> stands it up or lays it down. Drag empty space to move the camera.
         </div>
@@ -753,7 +753,7 @@ function PlacementSection() {
         <button
           type="button"
           onClick={s.resetPhysics}
-          className="w-full rounded-lg bg-white/10 py-2 text-xs text-white hover:bg-white/20"
+          className="w-full rounded-lg bg-muted py-2 text-xs text-foreground hover:bg-accent"
         >
           Repack the shelves
         </button>
@@ -761,11 +761,11 @@ function PlacementSection() {
       {s.mode === "manual" &&
         (confirming ? (
           <div className="flex items-center gap-2 text-xs">
-            <span className="flex-1 text-white/70">Move every box back to the floor?</span>
+            <span className="flex-1 text-muted-foreground">Move every box back to the floor?</span>
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="px-2 py-1 text-white/60 hover:text-white"
+              className="px-2 py-1 text-muted-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -775,7 +775,7 @@ function PlacementSection() {
                 s.resetPhysics();
                 setConfirming(false);
               }}
-              className="rounded-md bg-red-400 px-2 py-1 font-semibold text-black"
+              className="rounded-md bg-destructive px-2 py-1 font-semibold text-background"
             >
               Reset
             </button>
@@ -784,7 +784,7 @@ function PlacementSection() {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="w-full rounded-lg bg-white/10 py-2 text-xs text-white hover:bg-white/20"
+            className="w-full rounded-lg bg-muted py-2 text-xs text-foreground hover:bg-accent"
           >
             Put everything back on the floor
           </button>
@@ -873,7 +873,7 @@ function PlacementSection() {
                 valueText={overhangLabel(s.overhang)}
                 onChange={(e) => s.set({ overhang: Number(e.target.value) })}
               />
-              <div className="flex justify-between text-[10px] text-white/65">
+              <div className="flex justify-between text-xs text-muted-foreground">
                 <span>pushed back</span>
                 <span>flush</span>
                 <span>sticks out</span>
@@ -899,7 +899,7 @@ function PlacementSection() {
 }
 
 function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded bg-white/15 px-1 font-mono text-[10px] text-white">{children}</kbd>;
+  return <kbd className="rounded bg-accent px-1 font-mono text-xs text-foreground">{children}</kbd>;
 }
 
 function LookSection() {
@@ -915,8 +915,8 @@ function LookSection() {
               onClick={() => s.set({ environment: id })}
               className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${
                 s.environment === id
-                  ? "bg-white/15 text-white ring-1 ring-amber-400"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  ? "bg-accent text-foreground ring-1 ring-primary"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
               }`}
             >
               <span className="h-4 w-4 shrink-0 rounded" style={{ background: ENVIRONMENTS[id].background }} />
@@ -973,14 +973,14 @@ function StatsSection({ layout, sorted }: { layout: Layout; sorted: SortedGame[]
           ["On top", stats.onTop],
           ["On the floor", stats.onFloor],
         ].map(([label, v]) => (
-          <div key={label} className="rounded-lg bg-white/5 py-2">
-            <div className="text-lg font-semibold tabular-nums text-white">{v}</div>
-            <div className="text-[11px] text-white/65">{label}</div>
+          <div key={label} className="rounded-lg bg-muted py-2">
+            <div className="text-lg font-semibold tabular-nums text-foreground">{v}</div>
+            <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}
       </div>
       {unplaced.length > 0 && (
-        <div className="rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-200">
+        <div className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {unplaced.length} didn&apos;t fit anywhere:{" "}
           {unplaced
             .slice(0, 6)
@@ -990,22 +990,22 @@ function StatsSection({ layout, sorted }: { layout: Layout; sorted: SortedGame[]
         </div>
       )}
       {groups.length > 1 && (
-        <details className="text-xs text-white/70">
-          <summary className="cursor-pointer text-white/65 hover:text-white">
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
             Order on the shelves ({groups.length} runs)
           </summary>
           <ol className="mt-2 max-h-48 space-y-0.5 overflow-y-auto pr-1">
             {groups.map((g, i) => (
               <li key={i}>
                 {g.area && g.area !== groups[i - 1]?.area && (
-                  <div className="mb-0.5 mt-2 text-[10px] font-semibold uppercase tracking-wider text-amber-300/80 first:mt-0">
+                  <div className="mb-0.5 mt-2 text-xs font-semibold uppercase tracking-wider text-primary first:mt-0">
                     {g.area}
                   </div>
                 )}
                 <div className="flex justify-between gap-2">
                   <button
                     type="button"
-                    className="truncate text-left hover:text-white"
+                    className="truncate text-left hover:text-foreground"
                     onClick={() => {
                       const p = layout.placements.find((x) => x.sg.group === g.name && x.sg.area === g.area);
                       if (p) set({ selectedId: p.sg.game.collId });
@@ -1013,7 +1013,7 @@ function StatsSection({ layout, sorted }: { layout: Layout; sorted: SortedGame[]
                   >
                     {g.name}
                   </button>
-                  <span className="tabular-nums text-white/65">{g.count}</span>
+                  <span className="tabular-nums text-muted-foreground">{g.count}</span>
                 </div>
               </li>
             ))}
@@ -1043,7 +1043,7 @@ function ShareButton() {
           }
           setTimeout(() => setState("idle"), 2000);
         }}
-        className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20"
+        className="rounded-lg bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-accent"
       >
         {state === "copied" ? "Link copied ✓" : "Share"}
       </button>
@@ -1059,7 +1059,7 @@ function ShareButton() {
           readOnly
           value={fallback}
           onFocus={(e) => e.target.select()}
-          className="mt-2 w-full rounded-md bg-white/10 px-2 py-1 text-[11px] text-white"
+          className="mt-2 w-full rounded-md bg-muted px-2 py-1 text-xs text-foreground"
           aria-label="Share link"
         />
       )}
@@ -1094,7 +1094,7 @@ function ExportButton() {
     a.download = `shelfie-${username || "collection"}-${mode === "all" ? "collection" : "view"}.png`;
     a.click();
   };
-  const item = "block w-full px-3 py-2 text-left text-white hover:bg-white/10 focus:bg-white/10";
+  const item = "block w-full px-3 py-2 text-left text-foreground hover:bg-accent focus:bg-accent";
 
   return (
     <div
@@ -1112,22 +1112,22 @@ function ExportButton() {
         aria-expanded={open}
         aria-controls="export-options"
         onClick={() => setOpen((o) => !o)}
-        className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20"
+        className="rounded-lg bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-accent"
       >
         Image
       </button>
       {open && (
         <div
           id="export-options"
-          className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-lg bg-neutral-800 text-xs shadow-xl ring-1 ring-white/10"
+          className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-lg bg-popover text-xs shadow-xl ring-1 ring-border"
         >
           <button ref={first} type="button" onClick={() => download("view")} className={item}>
             Download the current view
-            <span className="block text-[10px] text-white/65">What you see, at 2× resolution</span>
+            <span className="block text-xs text-muted-foreground">What you see, at 2× resolution</span>
           </button>
           <button type="button" onClick={() => download("all")} className={item}>
             Download the whole collection
-            <span className="block text-[10px] text-white/65">Every shelf and pile, front-on</span>
+            <span className="block text-xs text-muted-foreground">Every shelf and pile, front-on</span>
           </button>
         </div>
       )}
@@ -1136,22 +1136,18 @@ function ExportButton() {
 }
 
 export function Sidebar({ games, sorted, layout }: { games: Game[]; sorted: SortedGame[]; layout: Layout }) {
-  const Title = games.length > 0 ? "h1" : "div";
   return (
     <>
-      <div className="px-4 pb-2 pt-5">
-        <div className="flex items-start justify-between gap-2">
-          {/* The server-rendered intro holds the page's h1 until a collection loads (and the intro goes away). */}
-          <Title className="text-xl font-bold tracking-tight text-white">
-            Shelf<span className="text-amber-400">ie</span>
-          </Title>
-          {games.length > 0 && (
-            <div className="flex items-start gap-1.5">
-              <ExportButton />
-              <ShareButton />
-            </div>
-          )}
-        </div>
+      {/* The server-rendered intro holds the page's h1 until a collection loads (and the intro goes away). */}
+      {/* On phones this row also leaves room for the "Hide settings" button. */}
+      <div className="flex min-h-11 justify-end gap-1.5 px-4 pt-3 md:min-h-0">
+        {games.length > 0 && (
+          <>
+            <h1 className="sr-only">Shelfie</h1>
+            <ExportButton />
+            <ShareButton />
+          </>
+        )}
       </div>
       <CollectionSection games={games} />
       {games.length > 0 && <StatsSection layout={layout} sorted={sorted} />}
@@ -1159,10 +1155,10 @@ export function Sidebar({ games, sorted, layout }: { games: Game[]; sorted: Sort
       <SortingSection games={games} />
       <PlacementSection />
       <LookSection />
-      <footer className="space-y-1 px-4 py-4 text-center text-[11px] text-white/65">
+      <footer className="space-y-1 px-4 py-4 text-center text-xs text-muted-foreground">
         <p>
           Free and open source:{" "}
-          <a href={REPO_URL} target="_blank" rel="noopener" className="underline hover:text-white">
+          <a href={REPO_URL} target="_blank" rel="noopener" className="underline hover:text-foreground">
             view the code on GitHub
           </a>
         </p>

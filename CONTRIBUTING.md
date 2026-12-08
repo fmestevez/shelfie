@@ -53,3 +53,7 @@ Add an entry to `SHELF_MODELS` in `src/lib/shelves.ts`. A model's `build()` retu
 ## Licence
 
 Shelfie is licensed under the [GNU General Public License v3.0](LICENSE). By contributing, you agree that your contributions are licensed under the same terms.
+
+## Look and top navigation
+
+Colours, type and the top menus come from `@theboardgamesfamily/ui`, shared with the other Boardgames Family apps and packed in `vendor/`. Use its colour names (`bg-card`, `text-muted-foreground`, `bg-primary`) rather than fixed colours, so light and dark mode both work. The family illustration (`public/family.png`) isn't covered by this repository's licence.

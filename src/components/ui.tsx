@@ -34,14 +34,14 @@ export function Section({
   };
   const bodyId = useId();
   return (
-    <section className="border-b border-white/10 px-4 py-3">
+    <section className="border-b border-border px-4 py-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={toggle}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="flex flex-1 items-center gap-2 py-1 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65 hover:text-white"
+          className="flex flex-1 items-center gap-2 py-1 text-left text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
         >
           <span className={`text-[9px] transition-transform ${open ? "rotate-90" : ""}`} aria-hidden>
             ▶
@@ -62,8 +62,8 @@ export function Section({
 /** A collapsed group of secondary controls inside a section. */
 export function MoreOptions({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <details className="group rounded-lg bg-white/[0.03] px-3 py-2">
-      <summary className="cursor-pointer list-none text-xs text-white/75 hover:text-white [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-lg bg-muted px-3 py-2">
+      <summary className="cursor-pointer list-none text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
         <span className="mr-1.5 inline-block text-[9px] transition-transform group-open:rotate-90" aria-hidden>
           ▶
         </span>
@@ -89,12 +89,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   return (
     <div role="group" aria-labelledby={ids.labelId} aria-describedby={ids.hintId}>
       {/* A real <label> for dropdowns and sliders; button groups point at it with aria-labelledby. */}
-      <label id={ids.labelId} htmlFor={ids.controlId} className="mb-1.5 block text-xs text-white/75">
+      <label id={ids.labelId} htmlFor={ids.controlId} className="mb-1.5 block text-xs text-muted-foreground">
         {label}
       </label>
       <FieldIds.Provider value={ids}>{children}</FieldIds.Provider>
       {hint && (
-        <div id={ids.hintId} className="mt-1 text-[11px] leading-snug text-white/60">
+        <div id={ids.hintId} className="mt-1 text-xs leading-snug text-muted-foreground">
           {hint}
         </div>
       )}
@@ -108,7 +108,7 @@ export function Select({ className = "", ...props }: ComponentProps<"select">) {
     <select
       {...useFieldLabel()}
       {...props}
-      className={`min-w-0 flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-amber-400 [&>option]:bg-neutral-900 ${className}`}
+      className={`min-w-0 flex-1 rounded-lg bg-background ring-1 ring-input px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring [&>option]:bg-popover ${className}`}
     />
   );
 }
@@ -121,7 +121,7 @@ export function Range({ valueText, ...props }: ComponentProps<"input"> & { value
       {...useFieldLabel()}
       aria-valuetext={valueText}
       {...props}
-      className="w-full accent-amber-400"
+      className="w-full accent-primary"
     />
   );
 }
@@ -148,7 +148,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-labelledby={named["aria-labelledby"]}
-      className="flex rounded-lg bg-white/5 p-0.5"
+      className="flex rounded-lg bg-muted p-0.5"
       onKeyDown={(e) => {
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (step) move(current + step);
@@ -170,7 +170,7 @@ export function Segmented<T extends string>({
           tabIndex={value === o.value || (current < 0 && i === 0) ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={`flex-1 rounded-md px-2 py-1.5 text-xs transition ${
-            value === o.value ? "bg-amber-400 font-semibold text-black shadow" : "text-white/75 hover:text-white"
+            value === o.value ? "bg-primary font-semibold text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {o.label}
@@ -190,17 +190,17 @@ export function Toggle({
   label: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-white/80">
+    <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-foreground">
       {label}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? "bg-amber-400" : "bg-white/25"}`}
+        className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? "bg-primary" : "bg-input"}`}
       >
         <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? "left-[18px]" : "left-0.5"}`}
+          className={`absolute top-0.5 h-4 w-4 rounded-full shadow transition-all ${checked ? "left-[18px] bg-primary-foreground" : "left-0.5 bg-white"}`}
         />
       </button>
     </label>
@@ -221,7 +221,7 @@ export function Stepper({
   min?: number;
   max?: number;
 }) {
-  const btn = "h-7 w-7 rounded-md bg-white/10 text-sm text-white hover:bg-white/20 disabled:opacity-30";
+  const btn = "h-7 w-7 rounded-md bg-muted text-sm text-foreground hover:bg-accent disabled:opacity-30";
   return (
     <div role="group" aria-label={label} className="flex items-center gap-2">
       <button
@@ -267,7 +267,7 @@ export function SortDirection({
       aria-label={label}
       aria-pressed={reversed}
       className={`w-9 shrink-0 rounded-lg text-sm transition ${
-        reversed ? "bg-amber-400 font-semibold text-black" : "bg-white/10 text-white/75 hover:text-white"
+        reversed ? "bg-primary font-semibold text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
       }`}
     >
       <span aria-hidden>{reversed ? "↓" : "↑"}</span>
