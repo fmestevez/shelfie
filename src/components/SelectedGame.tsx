@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { proxied } from "@/lib/images";
 import type { BodySpec } from "@/lib/bodies";
@@ -83,7 +84,7 @@ function SizeEditor({ game }: { game: Game }) {
     "w-full min-w-0 rounded-md bg-background ring-1 ring-input px-2 py-1 text-xs tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring";
 
   return (
-    <div className="space-y-2 border-t border-border px-3 py-3 text-xs">
+    <div className="space-y-2 px-3 pb-3 text-xs">
       {game.id > 0 && (
         <label className="block">
           <span className="mb-1 block text-muted-foreground">Version</span>
@@ -158,14 +159,14 @@ function RotateButtons({ collId }: { collId: number }) {
     <div className="border-t border-border px-3 py-2">
       <div className="flex gap-1.5">
         <button type="button" className={btn} onClick={() => physicsApi.current?.turn(collId)} title="Shortcut: R">
-          ⟳ Turn
+          Turn
         </button>
         <button type="button" className={btn} onClick={() => physicsApi.current?.tip(collId)} title="Shortcut: T">
-          ⤾ Stand up / lay down
+          Stand up / lay down
         </button>
       </div>
       <div className="mt-1.5 text-xs text-muted-foreground">
-        Drag the box to move it. R and T rotate it while you hold it.
+        Drag the box to move it.<span className="pointer-coarse:hidden"> R and T rotate it while you hold it.</span>
       </div>
     </div>
   );
@@ -220,7 +221,21 @@ function GroupChoice({ game }: { game: Game }) {
 export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodySpec[] | null }) {
   const selectedId = useStore((s) => s.selectedId);
   const set = useStore((s) => s.set);
-  const removeGame = useStore((s) => s.removeGame);
+  const remove = (game: Game) => {
+    const s = useStore.getState();
+    const added = editsOf(s).added.find((g) => g.collId === game.collId);
+    s.removeGame(game.collId);
+    s.set({
+      notice: {
+        text: `${game.name} removed`,
+        undo: () => {
+          const now = useStore.getState();
+          if (added) now.addGame(added);
+          else now.restoreGame(game.collId);
+        },
+      },
+    });
+  };
   const placement = layout.placements.find((x) => x.sg.game.collId === selectedId);
   // With bodies, boxes go wherever they're moved: the packed position no longer applies.
   const sg = bodies ? bodies.find((b) => b.sg.game.collId === selectedId)?.sg : placement?.sg;
@@ -239,7 +254,7 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
       {announcement}
       <section
         aria-label={`${game.name}: details`}
-        className="pointer-events-auto absolute right-4 top-14 z-10 md:top-4 max-h-[calc(100%-9.5rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-card/95 text-foreground shadow-2xl ring-1 ring-border backdrop-blur"
+        className="pointer-events-auto absolute right-3 top-16 z-10 max-h-[calc(100%-9rem)] w-[min(340px,calc(100vw-1.5rem))] md:right-4 overflow-y-auto rounded-xl bg-card/95 text-foreground shadow-2xl ring-1 ring-border backdrop-blur"
       >
         <div className="flex gap-3 p-3">
           {game.thumbnail && (
@@ -252,7 +267,7 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
               <button
                 type="button"
                 onClick={() => set({ selectedId: null })}
-                className="text-muted-foreground hover:text-foreground"
+                className="-m-2 p-2 text-muted-foreground hover:text-foreground"
                 aria-label="Close"
               >
                 ✕
@@ -299,11 +314,17 @@ export function SelectedGame({ layout, bodies }: { layout: Layout; bodies: BodyS
         </div>
         {bodies && <RotateButtons collId={game.collId} />}
         <GroupChoice game={game} />
-        <SizeEditor key={game.collId} game={game} />
+        <details key={game.collId} className="group border-t border-border text-xs">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 hover:bg-accent [&::-webkit-details-marker]:hidden">
+            Change version or box size
+            <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+          </summary>
+          <SizeEditor game={game} />
+        </details>
         <div className="border-t border-border px-3 py-2">
           <button
             type="button"
-            onClick={() => removeGame(game.collId)}
+            onClick={() => remove(game)}
             className="text-xs text-destructive hover:underline"
           >
             Remove from shelves

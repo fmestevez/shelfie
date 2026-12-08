@@ -2,7 +2,7 @@
 
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { BodySpec } from "@/lib/bodies";
@@ -11,7 +11,7 @@ import { useStore } from "@/lib/store";
 import { GameBoxes } from "./GameBoxes";
 import type { Clearance } from "./Decor";
 import { Room } from "./Room";
-import { createSceneApi, FOV, homeView, MAX_POLAR, sceneApi } from "./sceneApi";
+import { createSceneApi, cropHeight, FOV, homeView, MAX_POLAR, sceneApi } from "./sceneApi";
 import { Shelves } from "./Shelves";
 
 // Rapier (WASM) only loads once physics or manual mode is switched on.
@@ -19,12 +19,21 @@ const PhysicsWorld = lazy(() => import("./PhysicsWorld"));
 
 /** Re-frame the camera whenever the overall width of the scene changes. */
 function CameraRig({ span }: { span: number }) {
-  const camera = useThree((s) => s.camera);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+
+  // On phones the settings take the lower half of the screen: crop the view then, instead of shrinking the shelves.
+  const tallest = useRef({ width: 0, height: 1 });
+  useEffect(() => {
+    if (tallest.current.width !== size.width || tallest.current.height < size.height) tallest.current = size;
+    cropHeight(camera, size.width < 768 ? size.height / tallest.current.height : 1);
+    invalidate();
+  }, [camera, size, invalidate]);
 
   useEffect(() => {
-    const { position, target } = homeView(span, size.width / Math.max(1, size.height));
+    const { position, target } = homeView(span, size.width / Math.max(1, size.height), camera.fov);
     camera.position.copy(position);
     controls?.target.copy(target);
     controls?.update();

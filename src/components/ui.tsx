@@ -1,63 +1,6 @@
 "use client";
 
-import { type ComponentProps, createContext, type ReactNode, useContext, useId, useRef, useState } from "react";
-
-const openKey = (title: string) => `shelfie:section:${title}`;
-
-/** A sidebar section whose header folds it away; each remembers whether it was open. */
-export function Section({
-  title,
-  children,
-  right,
-  defaultOpen = true,
-}: {
-  title: string;
-  children: ReactNode;
-  right?: ReactNode;
-  defaultOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(() => {
-    try {
-      const v = localStorage.getItem(openKey(title));
-      return v === null ? defaultOpen : v === "1";
-    } catch {
-      return defaultOpen;
-    }
-  });
-  const toggle = () => {
-    setOpen(!open);
-    try {
-      localStorage.setItem(openKey(title), open ? "0" : "1");
-    } catch {
-      // Private mode: the section just won't remember.
-    }
-  };
-  const bodyId = useId();
-  return (
-    <section className="border-b border-border px-4 py-3">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          aria-controls={bodyId}
-          className="flex flex-1 items-center gap-2 py-1 text-left text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
-        >
-          <span className={`text-[9px] transition-transform ${open ? "rotate-90" : ""}`} aria-hidden>
-            ▶
-          </span>
-          <h2>{title}</h2>
-        </button>
-        {right}
-      </div>
-      {open && (
-        <div id={bodyId} className="mt-2 space-y-3 pb-1">
-          {children}
-        </div>
-      )}
-    </section>
-  );
-}
+import { type ComponentProps, createContext, type ReactNode, useContext, useId, useRef } from "react";
 
 /** A collapsed group of secondary controls inside a section. */
 export function MoreOptions({ label, children }: { label: string; children: ReactNode }) {

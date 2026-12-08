@@ -13,7 +13,11 @@ import { Scene } from "./three/Scene";
 import { CameraPad } from "./CameraPad";
 import { FindGame } from "./FindGame";
 import { SelectedGame } from "./SelectedGame";
-import { Sidebar } from "./Sidebar";
+import { LoadStatus } from "./LoadStatus";
+import { NoticeBar } from "./NoticeBar";
+import { Panel, type TabId } from "./Panel";
+import { Result } from "./Result";
+import { ShareMenu } from "./ShareMenu";
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
@@ -125,8 +129,24 @@ export default function App() {
     () => (bodies ? bodies.map((b) => ({ sg: b.sg })) : layout.placements.map((p) => ({ sg: p.sg, area: p.area }))),
     [bodies, layout],
   );
-  const [open, setOpen] = useState(true);
   const wide = useMediaQuery("(min-width: 768px)");
+  const [tab, setTab] = useState<TabId>("games");
+  // Only phones can close the panel: there it starts closed, so the shelves come first.
+  const [expanded, setExpanded] = useState(false);
+  const selectedId = useStore((s) => s.selectedId);
+  const open = wide || (expanded && selectedId === null);
+  const loaded = useStore((s) => s.games.length > 0);
+  const set = useStore((s) => s.set);
+
+  // The first time games appear in a visit that began with the intro, say how to get around.
+  useEffect(
+    () =>
+      useStore.subscribe((s, before) => {
+        if (s.games.length && !before.games.length)
+          s.set({ notice: { text: "Drag to look around. Select a box to see its details." } });
+      }),
+    [],
+  );
 
   // Picking a version can change the box art; analyse any art we haven't seen.
   useEffect(() => {
@@ -141,19 +161,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative flex min-h-0 w-full flex-1 overflow-hidden bg-background">
-      <aside
-        id="settings-panel"
-        aria-label="Settings"
-        // Off-screen on phones when closed: keep it out of the tab order too.
-        inert={!open && !wide}
-        className={`absolute inset-y-0 left-0 z-10 w-80 max-w-[85vw] overflow-y-auto bg-card/95 backdrop-blur transition-transform md:relative md:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <Sidebar games={games} sorted={sorted} layout={layout} />
-      </aside>
-      <main className="relative min-w-0 flex-1">
+    <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background md:flex-row">
+      <main className="relative min-h-0 min-w-0 flex-1">
         <div
           role="img"
           aria-label={`3D view of ${findable.length} games on your shelves. Use “Find a game” to select one.`}
@@ -161,20 +170,33 @@ export default function App() {
         >
           <Scene layout={layout} bodies={bodies} />
         </div>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="settings-panel"
-          onClick={() => setOpen((o) => !o)}
-          className="absolute left-3 top-3 z-20 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground shadow md:hidden"
-        >
-          {open ? "Hide settings" : "Settings"}
-        </button>
-        <FindGame games={findable} panelOpen={open} />
-        <SelectedGame layout={layout} bodies={bodies} />
-        {/* On phones it would cover the open settings panel. */}
-        {(wide || !open) && <CameraPad />}
+        {loaded && (
+          <>
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 md:inset-x-4 md:top-4">
+              <FindGame games={findable} />
+              <ShareMenu />
+            </div>
+            <LoadStatus className="absolute left-3 top-16 z-10 w-72 max-w-[calc(100%-1.5rem)] rounded-lg bg-card/95 px-3 py-2 shadow-lg ring-1 ring-border backdrop-blur md:left-4" />
+            <SelectedGame layout={layout} bodies={bodies} />
+            <Result layout={layout} sorted={sorted} />
+            <CameraPad />
+            <NoticeBar />
+          </>
+        )}
       </main>
+      {loaded && (
+        <Panel
+          games={games}
+          tab={tab}
+          open={open}
+          onTab={(t) => {
+            setExpanded(!(open && t === tab));
+            setTab(t);
+            // On phones a selected game's card takes the place of the panel.
+            if (!wide) set({ selectedId: null });
+          }}
+        />
+      )}
     </div>
   );
 }

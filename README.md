@@ -6,7 +6,7 @@ Enter a BGG username and Shelfie loads the games you own, works out each box's s
 
 Shelfie is free and open source. Live at **https://shelfie.theboardgamesfamily.com** (see [Deploying to Vercel](#deploying-to-vercel) to run your own).
 
-![A 329-game collection on two Kallax 5×5 units in the living room](docs/screenshots/living-room.jpg)
+![A 341-game collection on two Kallax 5×5 units in the living room](docs/screenshots/living-room.jpg)
 
 | Box art on every side | Game café, with a game selected |
 |---|---|
@@ -16,22 +16,22 @@ Shelfie is free and open source. Live at **https://shelfie.theboardgamesfamily.c
 
 ## Features
 
-The side panel follows the order you'd decide things in.
+The settings are in five tabs, in the order you'd decide things: Games, Shelves, Order, Packing and Look. They sit beside the shelves; on a phone they are a bar at the bottom, and the open tab leaves the shelves in view.
 
-### Collection
+### Games
 
 - **Your BGG collection:** the games you own (`own=1`), with their box art. No account needed, just a username. There's a demo collection too.
 - **Real box sizes:** the version you selected on BGG; otherwise the most recently released version that lists a size; otherwise 30 × 21 × 7 cm. Click any box to pick a different version or type its size.
-- **Your edits:** hide games, or add games you don't own yet from a BGG search. Expansions can be left out.
+- **Your edits:** remove games (with undo), or add games you don't own yet from a BGG search. Expansions can be left out.
 
 ### Shelves
 
 - **IKEA models:** Kallax 5×5, 4×4, 2×4 and 1×4; Billy and Billy deep, with 4–7 compartments. Any mix and count.
 - **Custom shelves:** your own outer size, columns × rows, board thickness, plinth and back panel. The compartment size updates as you type.
 
-### Sorting
+### Order
 
-- **Areas first:** for example by BGG type (Wargames, Strategy, Family…), optionally starting each area in a new compartment.
+- **Divide the shelves first:** for example by BGG type (Wargames, Strategy, Family…), optionally starting each part in a new compartment.
 - **Then a second key**, from what BGG knows about the game and about you:
   - **the game:** type, theme, category, mechanism, family, designer, artist, publisher, series;
   - **the box:** colour, box size, year;
@@ -44,18 +44,18 @@ The side panel follows the order you'd decide things in.
   - any single game can be moved to another of its themes or mechanics from its card.
 - **Either level can be reversed,** and expansions always follow their base game.
 
-### Placement
+### Packing
 
-- **Three modes:**
-  - **Physics** (the default): Shelfie packs the shelves, then real gravity takes over. Grab, move and throw boxes.
-  - **Auto:** a static, perfectly packed result.
-  - **Manual:** every game starts in piles on the floor and you shelve each box yourself. Positions are saved.
+- **Three ways to place the boxes:**
+  - **Movable** (the default): Shelfie packs the shelves, then real gravity takes over. Grab, move and throw boxes.
+  - **Fixed:** a static, perfectly packed result.
+  - **By hand:** every game starts in piles on the floor and you shelve each box yourself. Positions are saved.
 - **Packing options:**
   - boxes upright, stacked flat, or mixed, with covers facing left or right;
   - rows behind rows;
   - overflow on top of the units, on the floor, or both.
 - **Never squashed:** small boxes can stand or lie on bigger ones, but never the other way round.
-- **Fine-tuning:**
+- **Spacing and alignment:**
   - space between columns;
   - left, centre or right alignment, with stacks built from that side;
   - how far boxes stick out or sit back from the front edge;
@@ -75,9 +75,10 @@ The side panel follows the order you'd decide things in.
   - **Garden:** midday sun.
 - **Shelf finish:** white, black-brown or oak. Box art and titles can each be switched on or off. High-res art is optional and off by default: it downloads more and needs more memory, especially on phones.
 - **Find a game:** search by name and the camera flies to it.
-- **Camera:** drag to orbit and scroll to zoom, or use the on-screen pad, which works on phones too.
-- **Image export:** the current view at 2× resolution, or the whole collection front-on (up to 4096 px).
-- **Share links:** one link carries the collection, every setting, your custom shelves and your edits.
+- **The result:** how many games fit, how full the shelves are and what ended up on top or on the floor is always in view. Open it for the order on the shelves.
+- **Camera:** drag to orbit and scroll or pinch to zoom, or use the on-screen buttons.
+- **Share, as a picture:** the current view at 2× resolution, or the whole collection front-on (up to 4096 px).
+- **Share, as a link:** one link carries the collection, every setting, your custom shelves and your edits.
 
 ### Keyboard
 
@@ -85,17 +86,17 @@ The side panel follows the order you'd decide things in.
 |---|---|
 | <kbd>/</kbd> | Jump to "Find a game" |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> | Move through, pick or clear search results |
-| <kbd>R</kbd> / <kbd>T</kbd> | Turn the held or selected box / stand it up or lay it down (Physics and Manual) |
-| <kbd>←</kbd> <kbd>→</kbd> | Change the choice in any option row, such as orientation or alignment |
+| <kbd>R</kbd> / <kbd>T</kbd> | Turn the held or selected box / stand it up or lay it down (Movable and By hand) |
+| <kbd>←</kbd> <kbd>→</kbd> | Move between the settings tabs, or change the choice in an option row |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Use the on-screen camera buttons |
 
 ## Accessibility
 
 Shelfie aims for WCAG 2.1 AA, and an [axe-core](https://github.com/dequelabs/axe-core) audit reports no violations on desktop or phone layouts.
 
-- **Labelled controls:** every control has a proper label; option rows are radio groups you can use with the arrow keys; text meets AA contrast; keyboard focus is always visible.
+- **Labelled controls:** every control has a proper label; tabs and option rows can be used with the arrow keys; text meets AA contrast; keyboard focus is always visible.
 - **Announcements:** loading progress, errors, copied links, search results and the selected game are announced to screen readers.
-- **Without a mouse:** "Find a game" selects any game, and the camera pad moves the view.
+- **Without a mouse:** "Find a game" selects any game, and the camera buttons move the view.
 - **Reduced motion:** camera moves are instant when your system asks for less motion.
 
 The 3D view itself can't be read by a screen reader. Each game's details card and the search box are the accessible way to explore the collection. Issues and ideas are welcome.

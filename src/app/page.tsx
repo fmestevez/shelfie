@@ -1,5 +1,7 @@
 import { AccountMenu, AppMenu } from "@theboardgamesfamily/ui";
 import ClientApp from "@/components/ClientApp";
+import { CollectionForm } from "@/components/CollectionForm";
+import { LoadStatus } from "@/components/LoadStatus";
 import { WelcomeGate } from "@/components/WelcomeGate";
 import { Credit } from "@/components/Credit";
 import { CREATOR_NAME, CREATOR_SITE, CREATOR_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -54,7 +56,7 @@ export default function Page() {
       <WelcomeGate>
         <section
           aria-labelledby="intro-title"
-          className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-[5] flex items-start justify-center p-4 pt-16 md:left-80 md:items-center md:pt-4"
+          className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-[5] flex items-start justify-center overflow-y-auto p-4 md:items-center"
         >
           <div className="pointer-events-auto max-w-md rounded-2xl bg-card/95 p-6 text-foreground shadow-2xl ring-1 ring-border backdrop-blur">
             <h1 id="intro-title" className="text-2xl font-bold tracking-tight">
@@ -65,15 +67,16 @@ export default function Page() {
               games onto IKEA <strong>Kallax</strong> and <strong>Billy</strong> shelves, or shelves with your own
               measurements, in 3D. Plan your shelves before you buy them, or find space for your next game.
             </p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+            <div className="mt-4">
+              <CollectionForm label="Your BoardGameGeek username" demo />
+              <LoadStatus className="mt-3" />
+            </div>
+            <ul className="mt-4 list-disc space-y-1 border-t border-border pl-5 pt-4 text-sm text-muted-foreground">
               <li>Sort by type, theme, mechanism, player count, playing time, your plays or colour</li>
               <li>Stand boxes up, stack them, or mix both; use rows behind rows</li>
-              <li>Grab boxes with real physics, or place every game yourself</li>
-              <li>Fix box sizes, add or remove games, share a link or export an image</li>
+              <li>Move the boxes around, or place every game yourself</li>
+              <li>Fix box sizes, add or remove games, share a link or save a picture</li>
             </ul>
-            <p className="mt-4 text-sm text-primary">
-              Enter your BoardGameGeek username in the panel to start, or try the demo collection.
-            </p>
             <p className="mt-3 text-xs text-muted-foreground">
               Free and{" "}
               <a href={REPO_URL} className="underline hover:text-foreground" rel="noopener">

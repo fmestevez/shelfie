@@ -34,6 +34,12 @@ export interface LoadProgress {
   total: number;
 }
 
+/** A short message over the shelves, with a way back when something was removed. */
+export interface Notice {
+  text: string;
+  undo?: () => void;
+}
+
 interface State extends Omit<LayoutConfig, "shelves" | "keepOrder"> {
   username: string;
   games: Game[];
@@ -45,6 +51,7 @@ interface State extends Omit<LayoutConfig, "shelves" | "keepOrder"> {
   colorsVersion: number;
   progress: LoadProgress | null;
   error: string | null;
+  notice: Notice | null;
 
   shelves: ShelfSelection[];
   finish: "white" | "black" | "oak";
@@ -111,6 +118,7 @@ export const useStore = create<State>()(
       colorsVersion: COLORS_VERSION,
       progress: null,
       error: null,
+      notice: null,
 
       shelves: [{ modelId: "kallax-5x5", count: 1 }],
       customShelves: [],
@@ -223,6 +231,7 @@ export const useStore = create<State>()(
         for (const k of [
           "progress",
           "error",
+          "notice",
           "hoveredId",
           "selectedId",
           "set",

@@ -25,14 +25,7 @@ function rank(name: string, q: string) {
 }
 
 /** Search the games in the scene by name; picking one selects it and brings it into view. */
-export function FindGame({
-  games,
-  panelOpen,
-}: {
-  games: { sg: SortedGame; area?: Area }[];
-  /** On phones the settings panel covers this corner, so the box hides while it's open. */
-  panelOpen: boolean;
-}) {
+export function FindGame({ games }: { games: { sg: SortedGame; area?: Area }[] }) {
   const set = useStore((s) => s.set);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -62,7 +55,8 @@ export function FindGame({
 
   const pick = (sg: SortedGame) => {
     set({ selectedId: sg.game.collId, hoveredId: null });
-    sceneApi.current?.focus(sg.game.collId);
+    // On phones the game's card replaces the open settings; aim once the view has its new size.
+    setTimeout(() => sceneApi.current?.focus(sg.game.collId), 80);
     setQuery("");
     setOpen(false);
     input.current?.blur();
@@ -71,16 +65,13 @@ export function FindGame({
   const showList = open && query.trim() !== "";
 
   return (
-    <div
-      className={`pointer-events-auto absolute left-28 top-3 z-10 w-[min(18rem,calc(100vw-8rem))] md:left-4 md:top-4 md:block ${
-        panelOpen ? "hidden" : ""
-      }`}
-    >
+    <div className="pointer-events-auto relative w-full max-w-72">
       <input
         ref={input}
         type="search"
         value={query}
-        placeholder="Find a game…  /"
+        placeholder="Find a game"
+        title="Shortcut: /"
         aria-label="Find a game on the shelves"
         role="combobox"
         aria-autocomplete="list"
@@ -105,7 +96,7 @@ export function FindGame({
           } else return;
           e.preventDefault();
         }}
-        className="w-full rounded-lg bg-card/95 px-3 py-2 text-sm text-foreground shadow-lg ring-1 ring-border backdrop-blur outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+        className="h-10 w-full rounded-lg bg-card/95 px-3 text-sm text-foreground shadow-lg ring-1 ring-border backdrop-blur outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
       />
       <div className="sr-only" aria-live="polite">
         {showList ? `${results.length} ${results.length === 1 ? "game" : "games"} found` : ""}

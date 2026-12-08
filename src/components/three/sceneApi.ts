@@ -28,11 +28,19 @@ const MAX_DIST = 2500;
 const FOCUS_DIST = 140; // cm from a found box: close enough to read its neighbours too
 export const MAX_POLAR = Math.PI / 2 - 0.03;
 
+/** Show `part` (0 to 1) of the usual height without making everything smaller. */
+export function cropHeight(camera: THREE.PerspectiveCamera, part: number) {
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * part));
+  camera.updateProjectionMatrix();
+}
+
 /** Camera position and target that frame shelves `span` cm wide. */
-export function homeView(span: number, aspect: number) {
-  const halfFov = ((FOV / 2) * Math.PI) / 180;
-  // Leave room either side for a glimpse of the room's furniture.
-  const fitW = (span / 2 + 75) / (Math.tan(halfFov) * aspect);
+export function homeView(span: number, aspect: number, fov: number) {
+  const halfFov = ((fov / 2) * Math.PI) / 180;
+  const halfWidth = Math.tan(halfFov) * aspect;
+  // Leave room either side for a glimpse of the room's furniture; less on a phone, where shelves need the space.
+  const margin = halfWidth < Math.tan(((FOV / 2) * Math.PI) / 180) ? 45 : 75;
+  const fitW = (span / 2 + margin) / halfWidth;
   const fitH = 118 / Math.tan(halfFov);
   const dist = Math.max(fitW, fitH);
   return { position: new THREE.Vector3(dist * 0.08, 120, dist + 20), target: new THREE.Vector3(0, 100, 20) };
@@ -113,7 +121,7 @@ export function createSceneApi(ctx: {
       moveTo(camera.position.clone().add(delta), controls.target.clone().add(delta));
     },
     fit() {
-      const { position, target } = homeView(ctx.span, camera.aspect);
+      const { position, target } = homeView(ctx.span, camera.aspect, camera.fov);
       moveTo(position, target);
     },
     focus(collId) {
