@@ -1,7 +1,7 @@
 "use client";
 
 import * as THREE from "three";
-import { loadImage, proxied } from "@/lib/images";
+import { type ArtSize, isTouchDevice, loadImage, proxied } from "@/lib/images";
 import { hexToHsl } from "@/lib/sorting";
 import type { Game } from "@/lib/types";
 
@@ -14,11 +14,68 @@ function canvas(w: number, h: number) {
   return [c, c.getContext("2d")!] as const;
 }
 
-function finish(c: HTMLCanvasElement) {
-  const t = new THREE.CanvasTexture(c);
+function finish(source: HTMLCanvasElement | HTMLImageElement) {
+  const t = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(source);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  t.needsUpdate = true;
   return t;
+}
+
+// ---------- freeing box textures ----------
+// Boxes say which textures they're using. One that's gone unused for a while (a placeholder whose art has arrived, a
+// box that was removed) is freed; the delay lets boxes be rebuilt, e.g. in a new physics world, without redrawing it.
+// Freeing is always safe: three.js uploads the texture again if it does get drawn.
+
+const FREE_AFTER = 5000; // ms
+const users = new Map<THREE.Texture, number>();
+const unused = new Map<THREE.Texture, number>(); // → when it was last used
+const forget = new WeakMap<THREE.Texture, () => void>();
+let sweeping = false;
+
+function markUnused(t: THREE.Texture) {
+  unused.set(t, performance.now());
+  if (sweeping) return;
+  sweeping = true;
+  setTimeout(sweep, FREE_AFTER);
+}
+
+function sweep() {
+  const now = performance.now();
+  for (const [t, since] of unused) {
+    if (now - since < FREE_AFTER - 50) continue;
+    unused.delete(t);
+    forget.get(t)?.();
+    t.dispose();
+  }
+  sweeping = unused.size > 0;
+  if (sweeping) setTimeout(sweep, FREE_AFTER);
+}
+
+/** Free `t` once no box uses it, calling `onFree` to drop it from its cache. */
+function track<T extends THREE.Texture>(t: T, onFree?: () => void) {
+  if (onFree) forget.set(t, onFree);
+  markUnused(t);
+  return t;
+}
+
+/** Keep box textures alive until the returned function is called. */
+export function holdTextures(textures: Iterable<THREE.Texture>) {
+  const held = [...new Set(textures)];
+  for (const t of held) {
+    users.set(t, (users.get(t) ?? 0) + 1);
+    unused.delete(t);
+  }
+  return () => {
+    for (const t of held) {
+      const n = users.get(t)! - 1;
+      if (n > 0) users.set(t, n);
+      else {
+        users.delete(t);
+        markUnused(t);
+      }
+    }
+  };
 }
 
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxPx: number, weight = 700) {
@@ -45,12 +102,12 @@ export function spineTexture(
   color: string,
   faceW: number,
   faceH: number,
-  art: HTMLCanvasElement | undefined,
+  art: HTMLImageElement | undefined,
   title: boolean,
 ) {
   const vertical = faceH > faceW;
   const aspect = Math.round((Math.max(faceW, faceH) / Math.max(0.1, Math.min(faceW, faceH))) * 4) / 4;
-  const key = `${game.collId}|${color}|${vertical}|${aspect}|${art ? 1 : 0}|${title}`;
+  const key = `${game.collId}|${color}|${vertical}|${aspect}|${art?.src ?? ""}|${title}`;
   let tex = spineCache.get(key);
   if (tex) return tex;
 
@@ -90,18 +147,19 @@ export function spineTexture(
     ctx.fillText(game.name, 0, 1);
   }
 
-  tex = finish(c);
+  tex = track(finish(c), () => spineCache.delete(key));
   spineCache.set(key, tex);
   return tex;
 }
 
 // ---------- covers ----------
 
-const coverCache = new Map<string, Promise<THREE.Texture>>();
+export type CoverTexture = THREE.Texture<HTMLImageElement>;
+const coverCache = new Map<string, Promise<CoverTexture | null>>();
 let active = 0;
 const waiting: (() => void)[] = [];
 async function throttle<T>(fn: () => Promise<T>): Promise<T> {
-  if (active >= 6) await new Promise<void>((r) => waiting.push(r));
+  if (active >= (isTouchDevice() ? 3 : 6)) await new Promise<void>((r) => waiting.push(r));
   active++;
   try {
     return await fn();
@@ -140,55 +198,42 @@ function generatedCover(game: Game, color: string) {
 }
 
 const titleCoverCache = new Map<string, THREE.Texture>();
-/** A cover with just the title on the box colour (for when art is switched off). */
+/** A cover with just the title on the box colour (for when there is no art, or it is switched off). */
 export function titleCover(game: Game, color: string) {
   const key = `${game.collId}|${color}`;
   let t = titleCoverCache.get(key);
   if (!t) {
-    t = finish(generatedCover(game, color));
+    t = track(finish(generatedCover(game, color)), () => titleCoverCache.delete(key));
     titleCoverCache.set(key, t);
   }
   return t;
 }
 
-/** Box art as a texture, downscaled to `maxSize` to keep GPU memory in check. */
-export function coverTexture(game: Game, color: string, hd: boolean, maxSize: number): Promise<THREE.Texture> {
-  const url = hd ? (game.image ?? game.thumbnail) : (game.thumbnail ?? game.image);
-  const key = `${game.collId}|${url ?? color}|${maxSize}`;
+/**
+ * Box art as a texture, or null if there is none. BGG's thumbnail by default; with `hd`, the original scaled down to
+ * `size` by the server. The image is used as it comes, with no canvas copy to keep in memory.
+ */
+export function coverTexture(game: Game, hd: boolean, size: ArtSize): Promise<CoverTexture | null> {
+  const original = proxied(game.image, size);
+  const thumbnail = proxied(game.thumbnail);
+  const src = hd ? (original ?? thumbnail) : (thumbnail ?? original);
+  if (!src) return Promise.resolve(null);
+  const key = `${game.collId}|${src}`;
   let p = coverCache.get(key);
-  if (p) return p;
-
-  p = (async () => {
-    let source: HTMLCanvasElement;
-    let generated = false;
-    const src = proxied(url);
-    if (src) {
-      try {
-        const img = await throttle(() => loadImage(src));
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-        const [c, ctx] = canvas(Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale)));
-        ctx.drawImage(img, 0, 0, c.width, c.height);
-        source = c;
-      } catch {
-        source = generatedCover(game, color);
-        generated = true;
-      }
-    } else {
-      source = generatedCover(game, color);
-      generated = true;
-    }
-    const tex = finish(source);
-    tex.userData.generated = generated;
-    return tex;
-  })();
-  coverCache.set(key, p);
+  if (!p) {
+    p = throttle(() => loadImage(src)).then(
+      (img) => track(finish(img) as CoverTexture, () => coverCache.delete(key)),
+      () => null,
+    );
+    coverCache.set(key, p);
+  }
   return p;
 }
 
 /** Rotate a cover 90° when its aspect doesn't match the face it's drawn on. */
 const rotatedCache = new WeakMap<THREE.Texture, THREE.Texture>();
 export function orientCover(tex: THREE.Texture, faceU: number, faceV: number) {
-  const img = tex.image as HTMLCanvasElement;
+  const img = tex.image as HTMLCanvasElement | HTMLImageElement;
   const imgLandscape = img.width > img.height * 1.08;
   const imgPortrait = img.height > img.width * 1.08;
   const faceLandscape = faceU > faceV * 1.08;
@@ -196,7 +241,7 @@ export function orientCover(tex: THREE.Texture, faceU: number, faceV: number) {
   if (!((imgLandscape && facePortrait) || (imgPortrait && faceLandscape))) return tex;
   let r = rotatedCache.get(tex);
   if (!r) {
-    r = tex.clone();
+    r = track(tex.clone()); // shares the original's image and GPU memory
     r.center.set(0.5, 0.5);
     r.rotation = Math.PI / 2;
     r.needsUpdate = true;

@@ -1,6 +1,16 @@
-/** Route BGG images through our proxy so WebGL/canvas can read them (CORS). */
-export const proxied = (url: string | undefined) =>
-  url ? `/api/img?url=${encodeURIComponent(url)}` : undefined;
+/** Sizes (px, longest side) the image proxy will scale art down to. */
+export const ART_SIZES = [256, 320, 512] as const;
+export type ArtSize = (typeof ART_SIZES)[number];
+
+/**
+ * Route BGG images through our proxy so WebGL/canvas can read them (CORS). Pass `size` for anything but a
+ * thumbnail: BGG's originals can take 60 MB each once decoded, enough of them to crash a phone's browser.
+ */
+export const proxied = (url: string | undefined, size?: ArtSize) =>
+  url ? `/api/img?url=${encodeURIComponent(url)}${size ? `&size=${size}` : ""}` : undefined;
+
+/** Phones and tablets, whose browsers kill pages that use too much memory. */
+export const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
 
 /** Run async jobs with bounded concurrency. */
 export async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {

@@ -941,7 +941,12 @@ function LookSection() {
           <Toggle label="Box art" checked={s.showArt} onChange={(v) => s.set({ showArt: v })} />
           <Toggle label="Titles" checked={s.showTitles} onChange={(v) => s.set({ showTitles: v })} />
           {s.showArt && (
-            <Toggle label="High-res art" checked={s.hdTextures} onChange={(v) => s.set({ hdTextures: v })} />
+            <Toggle
+              label="High-res art"
+              hint="⚠ Sharper covers, but a much bigger download and heavier on your device's memory and processor. May be slow or crash on phones."
+              checked={s.hdTextures}
+              onChange={(v) => s.set({ hdTextures: v })}
+            />
           )}
         </div>
       </Field>

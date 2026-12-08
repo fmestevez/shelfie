@@ -184,18 +184,22 @@ export function Toggle({
   checked,
   onChange,
   label,
+  hint,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
+  hint?: string;
 }) {
-  return (
+  const hintId = useId();
+  const toggle = (
     <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-foreground">
       {label}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-describedby={hint ? hintId : undefined}
         onClick={() => onChange(!checked)}
         className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? "bg-primary" : "bg-input"}`}
       >
@@ -204,6 +208,15 @@ export function Toggle({
         />
       </button>
     </label>
+  );
+  if (!hint) return toggle;
+  return (
+    <div>
+      {toggle}
+      <div id={hintId} className="mt-1 text-xs leading-snug text-muted-foreground">
+        {hint}
+      </div>
+    </div>
   );
 }
 

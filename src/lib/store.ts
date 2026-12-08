@@ -11,6 +11,8 @@ import type { CollectionEdits, Game, GameOverride } from "./types";
 export const GAMES_VERSION = 4;
 /** Bump when the colour analysis changes, so saved colours are recomputed. */
 export const COLORS_VERSION = 2;
+/** Bump to switch high-res art back off in saved settings (it used to be on by default, and crashed phones). */
+export const HD_VERSION = 1;
 
 export type EnvironmentId = "living-room" | "loft" | "cafe" | "gallery" | "garden";
 
@@ -55,6 +57,7 @@ interface State extends Omit<LayoutConfig, "shelves" | "keepOrder"> {
   groupPrefs: GroupPrefs;
   environment: EnvironmentId;
   hdTextures: boolean;
+  hdVersion: number;
   showArt: boolean;
   showTitles: boolean;
 
@@ -129,7 +132,8 @@ export const useStore = create<State>()(
       includeExpansions: true,
       groupPrefs: {},
       environment: "living-room",
-      hdTextures: true,
+      hdTextures: false,
+      hdVersion: HD_VERSION,
       showArt: true,
       showTitles: true,
 
@@ -207,9 +211,10 @@ export const useStore = create<State>()(
     {
       name: "shelfie",
       merge: (persisted, current) => {
-        const p = { gamesVersion: 0, colorsVersion: 0, ...(persisted as Partial<State>) };
+        const p = { gamesVersion: 0, colorsVersion: 0, hdVersion: 0, ...(persisted as Partial<State>) };
         // Colours from an older analysis (or keyed the old way) are recomputed.
         if (p.colorsVersion !== COLORS_VERSION) Object.assign(p, { colors: {}, colorsVersion: COLORS_VERSION });
+        if (p.hdVersion !== HD_VERSION) Object.assign(p, { hdTextures: false, hdVersion: HD_VERSION });
         return { ...current, ...p };
       },
       // Settings and the last loaded collection survive reloads; transient UI state doesn't.

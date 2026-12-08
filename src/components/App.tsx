@@ -172,7 +172,8 @@ export default function App() {
         </button>
         <FindGame games={findable} panelOpen={open} />
         <SelectedGame layout={layout} bodies={bodies} />
-        <CameraPad />
+        {/* On phones it would cover the open settings panel. */}
+        {(wide || !open) && <CameraPad />}
       </main>
     </div>
   );

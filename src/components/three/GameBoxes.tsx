@@ -4,14 +4,14 @@ import { Html } from "@react-three/drei";
 import { type ThreeEvent, useThree } from "@react-three/fiber";
 import { memo, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { colorKey } from "@/lib/images";
+import { type ArtSize, colorKey, isTouchDevice } from "@/lib/images";
 import { fallbackColor } from "@/lib/loadCollection";
 import type { Cover, Placement } from "@/lib/packing";
 import type { SortedGame } from "@/lib/sorting";
 import { useStore } from "@/lib/store";
 import type { Game } from "@/lib/types";
 import { boxName } from "./sceneApi";
-import { coverTexture, orientCover, spineTexture, titleCover } from "./textures";
+import { type CoverTexture, coverTexture, holdTextures, orientCover, spineTexture, titleCover } from "./textures";
 
 const plainCache = new Map<string, THREE.MeshStandardMaterial>();
 const plain = (color: string) => {
@@ -29,6 +29,7 @@ const textured = (map: THREE.Texture) => {
   if (!m) {
     m = new THREE.MeshStandardMaterial({ map, roughness: 0.55 });
     texCache.set(map, m);
+    map.addEventListener("dispose", () => m!.dispose());
   }
   return m;
 };
@@ -45,7 +46,7 @@ const FACE_SIZE = (X: number, Y: number, Z: number) =>
 export interface BoxLook {
   color: string;
   hd: boolean;
-  maxTex: number;
+  artSize: ArtSize;
   showArt: boolean;
   showTitles: boolean;
 }
@@ -56,12 +57,12 @@ export function useBoxLook(count: number) {
   const hd = useStore((s) => s.hdTextures);
   const showArt = useStore((s) => s.showArt);
   const showTitles = useStore((s) => s.showTitles);
-  // Keep GPU memory reasonable for big collections.
-  const maxTex = hd ? (count > 200 ? 320 : 512) : 256;
+  // Keep GPU memory reasonable on phones and for big collections.
+  const artSize: ArtSize = !hd || isTouchDevice() ? 256 : count > 200 ? 320 : 512;
   return (game: Game): BoxLook => ({
     color: colors[colorKey(game)] ?? fallbackColor(game.id),
     hd,
-    maxTex,
+    artSize,
     showArt,
     showTitles,
   });
@@ -88,12 +89,12 @@ export const BoxMesh = memo(function BoxMesh({
   onPointerDown,
   color,
   hd,
-  maxTex,
+  artSize,
   showArt,
   showTitles,
 }: BoxMeshProps) {
   const [X, Y, Z] = size;
-  const [cover, setCover] = useState<THREE.Texture | null>(null);
+  const [cover, setCover] = useState<CoverTexture | null>(null);
   const invalidate = useThree((s) => s.invalidate);
   const set = useStore((s) => s.set);
   const selected = useStore((s) => s.selectedId === game.collId);
@@ -102,7 +103,7 @@ export const BoxMesh = memo(function BoxMesh({
     // With art off, don't download it at all.
     if (!showArt) return;
     let alive = true;
-    coverTexture(game, color, hd, maxTex).then((t) => {
+    coverTexture(game, hd, artSize).then((t) => {
       if (alive) {
         setCover(t);
         invalidate();
@@ -111,25 +112,32 @@ export const BoxMesh = memo(function BoxMesh({
     return () => {
       alive = false;
     };
-  }, [game, color, hd, maxTex, invalidate, showArt]);
+  }, [game, hd, artSize, invalidate, showArt]);
 
-  const materials = useMemo(() => {
+  const { materials, textures } = useMemo(() => {
     const side = plain(color);
     const mats: THREE.Material[] = [side, side, side, side, side, side];
-    const realArt = showArt && cover && !(cover.userData.generated as boolean) ? cover : null;
-    const art = realArt ? (realArt.image as HTMLCanvasElement) : undefined;
+    const realArt = showArt ? cover : null;
+    const art = realArt?.image;
+    const textures: THREE.Texture[] = realArt ? [realArt] : [];
+    const use = (map: THREE.Texture) => {
+      textures.push(map);
+      return textured(map);
+    };
     // The box art (else the title on the box colour) on the cover and the back; every edge gets a spine, with the
     // text along its longer side.
     const front = realArt ?? (showTitles ? titleCover(game, color) : null);
     const coverAxis = coverFace === "+y" ? 1 : 0;
     FACE_SIZE(X, Y, Z).forEach(([u, v], axis) => {
       let m: THREE.Material | null = null;
-      if (axis === coverAxis) m = front && textured(orientCover(front, u, v));
-      else if (art || showTitles) m = textured(spineTexture(game, color, u, v, art, showTitles));
+      if (axis === coverAxis) m = front && use(orientCover(front, u, v));
+      else if (art || showTitles) m = use(spineTexture(game, color, u, v, art, showTitles));
       if (m) mats[2 * axis] = mats[2 * axis + 1] = m;
     });
-    return mats;
+    return { materials: mats, textures };
   }, [game, color, cover, coverFace, X, Y, Z, showArt, showTitles]);
+
+  useEffect(() => holdTextures(textures), [textures]);
 
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();

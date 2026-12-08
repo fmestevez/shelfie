@@ -73,7 +73,7 @@ The side panel follows the order you'd decide things in.
   - **Game café:** string lights.
   - **White gallery:** track spotlights.
   - **Garden:** midday sun.
-- **Shelf finish:** white, black-brown or oak. Box art and titles can each be switched on or off.
+- **Shelf finish:** white, black-brown or oak. Box art and titles can each be switched on or off. High-res art is optional and off by default: it downloads more and needs more memory, especially on phones.
 - **Find a game:** search by name and the camera flies to it.
 - **Camera:** drag to orbit and scroll to zoom, or use the on-screen pad, which works on phones too.
 - **Image export:** the current view at 2× resolution, or the whole collection front-on (up to 4096 px).
@@ -144,7 +144,7 @@ The repo is ready for Vercel (`vercel.ts` holds the project config).
   - search results.
 
   These are cached with `use cache`.
-- **Box art:** `src/app/api/img` proxies `cf.geekdo-images.com`, so the art can be used in WebGL and analysed for colour.
+- **Box art:** `src/app/api/img` proxies `cf.geekdo-images.com`, so the art can be used in WebGL and analysed for colour. High-res art is scaled down there (with sharp), because decoding BGG's originals can crash phones.
 - **Order:** `src/lib/sorting.ts` builds it: areas, then groups, with expansions after their base game.
 - **Packing:** `src/lib/packing.ts` fills each compartment greedily, in reading order:
   - each row is packed as a 2D free-space layout with gravity, and a box must rest at least 60% on boxes no smaller than itself;
