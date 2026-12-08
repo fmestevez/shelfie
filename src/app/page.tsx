@@ -2,7 +2,7 @@ import { AccountMenu, AppMenu } from "@theboardgamesfamily/ui";
 import ClientApp from "@/components/ClientApp";
 import { WelcomeGate } from "@/components/WelcomeGate";
 import { Credit } from "@/components/Credit";
-import { CREATOR_NAME, CREATOR_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CREATOR_NAME, CREATOR_SITE, CREATOR_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -17,7 +17,14 @@ const jsonLd = {
   inLanguage: "en",
   image: `${SITE_URL}/opengraph-image`,
   screenshot: `${SITE_URL}/opengraph-image`,
-  author: { "@type": "Organization", name: CREATOR_NAME, url: CREATOR_URL, sameAs: [CREATOR_URL] },
+  // The same organization as on the homepage and in the other apps.
+  author: {
+    "@type": "Organization",
+    "@id": `${CREATOR_SITE}/#organization`,
+    name: CREATOR_NAME,
+    url: CREATOR_SITE,
+    sameAs: [CREATOR_URL],
+  },
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   license: "https://www.gnu.org/licenses/gpl-3.0.html",

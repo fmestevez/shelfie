@@ -7,4 +7,5 @@ export const SITE_DESCRIPTION =
 export const REPO_URL = "https://github.com/fmestevez/shelfie";
 export const CREATOR_HANDLE = "theboardgamesfamily";
 export const CREATOR_URL = "https://www.instagram.com/theboardgamesfamily/";
-export const CREATOR_NAME = "The Board Games Family";
+export const CREATOR_NAME = "The Boardgames Family";
+export const CREATOR_SITE = "https://theboardgamesfamily.com";

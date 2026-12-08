@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { THEME_SCRIPT } from "@theboardgamesfamily/ui/apps";
-import { CREATOR_NAME, CREATOR_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { CREATOR_NAME, CREATOR_SITE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: CREATOR_NAME, url: CREATOR_URL }],
+  authors: [{ name: CREATOR_NAME, url: CREATOR_SITE }],
   creator: CREATOR_NAME,
   publisher: CREATOR_NAME,
   keywords: [
