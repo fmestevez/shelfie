@@ -162,7 +162,7 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background md:flex-row">
-      <main className="relative min-h-0 min-w-0 flex-1">
+      <main id="main" className="relative min-h-0 min-w-0 flex-1">
         <div
           role="img"
           aria-label={`3D view of ${findable.length} games on your shelves. Use “Find a game” to select one.`}

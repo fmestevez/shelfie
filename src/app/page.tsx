@@ -1,4 +1,4 @@
-import { AccountMenu, AppMenu } from "@theboardgamesfamily/ui";
+import { AccountMenu, AppMenu, SkipLink } from "@theboardgamesfamily/ui";
 import ClientApp from "@/components/ClientApp";
 import { CollectionForm } from "@/components/CollectionForm";
 import { LoadStatus } from "@/components/LoadStatus";
@@ -48,6 +48,7 @@ const jsonLd = {
 export default function Page() {
   return (
     <>
+      <SkipLink />
       <header className="flex h-14 shrink-0 items-center justify-between border-b bg-background px-3">
         <AppMenu app="shelfie" face="/family.png" />
         <AccountMenu quiet />
