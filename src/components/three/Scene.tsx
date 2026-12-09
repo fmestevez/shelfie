@@ -103,6 +103,8 @@ export function Scene({ layout, bodies }: { layout: Layout; bodies: BodySpec[] |
       gl={{ stencil: true }}
       camera={{ fov: FOV, near: 1, far: 8000, position: [0, 120, 400] }}
       onPointerMissed={() => set({ selectedId: null })}
+      role="img"
+      aria-label="Your games on the shelves, in 3D. Pick a game in the Games tab or with Find a game to read its details."
     >
       <Room id={environment} span={span} clearance={clearance} />
       <Shelves shelves={layout.shelves} />
